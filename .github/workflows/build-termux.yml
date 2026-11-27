@@ -27,29 +27,29 @@ jobs:
             libclang-dev \
             perl \
             make \
-            gcc-aarch64-linux-gnu \
-            g++-aarch64-linux-gnu \
-            binutils-aarch64-linux-gnu
+            binutils-aarch64-linux-musl \
+            gcc-aarch64-linux-musl \
+            g++-aarch64-linux-musl
 
-      - name: Install Rust + aarch64 target
+      - name: Install Rust + aarch64-musl target
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.99.1
           source "$HOME/.cargo/env"
-          rustup target add aarch64-unknown-linux-gnu
+          rustup target add aarch64-unknown-linux-musl
 
-      - name: Build
+      - name: Build (static musl)
         working-directory: source
         env:
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
-          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
-          CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
-          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
-          CMAKE_C_COMPILER: aarch64-linux-gnu-gcc
-          CMAKE_CXX_COMPILER: aarch64-linux-gnu-g++
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-musl-gcc
+          CC_aarch64_unknown_linux_musl: aarch64-linux-musl-gcc
+          CXX_aarch64_unknown_linux_musl: aarch64-linux-musl-g++
+          AR_aarch64_unknown_linux_musl: aarch64-linux-musl-ar
+          CMAKE_C_COMPILER: aarch64-linux-musl-gcc
+          CMAKE_CXX_COMPILER: aarch64-linux-musl-g++
         run: |
           source "$HOME/.cargo/env"
-          cargo build --release --target aarch64-unknown-linux-gnu --bin challenge
-          cp target/aarch64-unknown-linux-gnu/release/challenge ../challenge-aarch64
+          cargo build --release --target aarch64-unknown-linux-musl --bin challenge
+          cp target/aarch64-unknown-linux-musl/release/challenge ../challenge-aarch64
           file ../challenge-aarch64
           ls -lh ../challenge-aarch64
 
