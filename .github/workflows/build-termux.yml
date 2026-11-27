@@ -18,37 +18,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install cross-compile deps
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y \
-            cmake \
-            clang \
-            libclang-dev \
-            perl \
-            make \
-            binutils-aarch64-linux-musl \
-            gcc-aarch64-linux-musl \
-            g++-aarch64-linux-musl
-
-      - name: Install Rust + aarch64-musl target
+      - name: Install Rust
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.99.1
           source "$HOME/.cargo/env"
           rustup target add aarch64-unknown-linux-musl
 
-      - name: Build (static musl)
+      - name: Install cross
+        run: |
+          cargo install cross --version 0.2.5
+
+      - name: Build (static musl via cross)
         working-directory: source
         env:
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-musl-gcc
-          CC_aarch64_unknown_linux_musl: aarch64-linux-musl-gcc
-          CXX_aarch64_unknown_linux_musl: aarch64-linux-musl-g++
-          AR_aarch64_unknown_linux_musl: aarch64-linux-musl-ar
-          CMAKE_C_COMPILER: aarch64-linux-musl-gcc
-          CMAKE_CXX_COMPILER: aarch64-linux-musl-g++
+          CARGO_TERM_COLOR: always
         run: |
           source "$HOME/.cargo/env"
-          cargo build --release --target aarch64-unknown-linux-musl --bin challenge
+          cross build --release --target aarch64-unknown-linux-musl --bin challenge
           cp target/aarch64-unknown-linux-musl/release/challenge ../challenge-aarch64
           file ../challenge-aarch64
           ls -lh ../challenge-aarch64
