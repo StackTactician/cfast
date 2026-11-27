@@ -13,34 +13,45 @@ on:
 
 jobs:
   build-termux:
-    runs-on: termux-aarch64
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install build deps
+      - name: Install cross-compile deps
         run: |
-          pkg update -y
-          pkg install -y rust cmake clang libclang perl make
+          sudo apt-get update -y
+          sudo apt-get install -y \
+            cmake \
+            clang \
+            libclang-dev \
+            perl \
+            make \
+            gcc-aarch64-linux-gnu \
+            g++-aarch64-linux-gnu \
+            binutils-aarch64-linux-gnu
 
-      - name: Check toolchain
+      - name: Install Rust + aarch64 target
         run: |
-          rustup show
-          cargo --version
-          cmake --version
-          clang --version
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.99.1
+          source "$HOME/.cargo/env"
+          rustup target add aarch64-unknown-linux-gnu
 
       - name: Build
         working-directory: source
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+          CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
+          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
+          CMAKE_C_COMPILER: aarch64-linux-gnu-gcc
+          CMAKE_CXX_COMPILER: aarch64-linux-gnu-g++
         run: |
-          cargo build --release --bin challenge
-          cp target/release/challenge ../challenge-aarch64
+          source "$HOME/.cargo/env"
+          cargo build --release --target aarch64-unknown-linux-gnu --bin challenge
+          cp target/aarch64-unknown-linux-gnu/release/challenge ../challenge-aarch64
+          file ../challenge-aarch64
           ls -lh ../challenge-aarch64
-
-      - name: Smoke test
-        working-directory: .
-        run: |
-          ./challenge-aarch64 --help || true
 
       - name: Upload binary
         uses: actions/upload-artifact@v4
