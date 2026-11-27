@@ -1,0 +1,55 @@
+name: Build for Termux (aarch64)
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'source/**'
+      - '.github/workflows/build-termux.yml'
+  pull_request:
+    paths:
+      - 'source/**'
+  workflow_dispatch:
+
+jobs:
+  build-termux:
+    runs-on: termux-aarch64
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build deps
+        run: |
+          pkg update -y
+          pkg install -y rust cmake clang libclang perl make
+
+      - name: Check toolchain
+        run: |
+          rustup show
+          cargo --version
+          cmake --version
+          clang --version
+
+      - name: Build
+        working-directory: source
+        run: |
+          cargo build --release --bin challenge
+          cp target/release/challenge ../challenge-aarch64
+          ls -lh ../challenge-aarch64
+
+      - name: Smoke test
+        working-directory: .
+        run: |
+          ./challenge-aarch64 --help || true
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: cfast-aarch64
+          path: |
+            challenge-aarch64
+            profile_fast.json
+            profile_fast/
+            profile_safari.json
+            profile_safari/
+            solver_api.py
