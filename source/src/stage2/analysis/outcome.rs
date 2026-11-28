@@ -39,13 +39,34 @@ impl ProgramOutcome {
             {
                 Self::Interaction
             }
-            _ => Self::Other(
-                strings
+            _ => {
+                // A refusal program reports its reason by message to the embedding page. Keep
+                // the values of those members alongside the program's short strings.
+                let reported = index
+                    .stores()
                     .iter()
-                    .filter(|text| text.len() <= 64)
-                    .map(|text| (*text).to_owned())
-                    .collect(),
-            ),
+                    .filter(|store| {
+                        matches!(
+                            store.key.as_str(),
+                            "code" | "frMd" | "event" | "fail" | "cfChlOut" | "cfChlOutS"
+                        )
+                    })
+                    .filter_map(|store| {
+                        index
+                            .text(store.pc, &store.value)
+                            .map(|text| format!("{}={text:.48}", store.key))
+                    });
+                Self::Other(
+                    reported
+                        .chain(
+                            strings
+                                .iter()
+                                .filter(|text| text.len() <= 64)
+                                .map(|text| (*text).to_owned()),
+                        )
+                        .collect(),
+                )
+            }
         }
     }
 }

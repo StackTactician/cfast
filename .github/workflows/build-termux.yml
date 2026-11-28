@@ -26,6 +26,7 @@ jobs:
 
       - name: Install cross
         run: |
+          source "$HOME/.cargo/env"
           cargo install cross --version 0.2.5
 
       - name: Build (static musl via cross)
