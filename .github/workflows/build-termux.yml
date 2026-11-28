@@ -36,9 +36,11 @@ jobs:
         run: |
           source "$HOME/.cargo/env"
           cross build --release --target aarch64-unknown-linux-musl --bin challenge
+          cross build --release --target aarch64-unknown-linux-musl --bin capture-proxy
           cp target/aarch64-unknown-linux-musl/release/challenge ../challenge-aarch64
-          file ../challenge-aarch64
-          ls -lh ../challenge-aarch64
+          cp target/aarch64-unknown-linux-musl/release/capture-proxy ../capture-proxy-aarch64
+          file ../challenge-aarch64 ../capture-proxy-aarch64
+          ls -lh ../challenge-aarch64 ../capture-proxy-aarch64
 
       - name: Upload binary
         uses: actions/upload-artifact@v4
@@ -46,6 +48,7 @@ jobs:
           name: cfast-aarch64
           path: |
             challenge-aarch64
+            capture-proxy-aarch64
             profile_fast.json
             profile_fast/
             profile_safari.json
